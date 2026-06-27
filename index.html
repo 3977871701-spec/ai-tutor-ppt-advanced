@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学院AI辅导员系统 — 智慧校园服务新体验</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1E3A8A;
+    --primary-light: #3B82F6;
+    --accent: #06B6D4;
+    --accent2: #8B5CF6;
+    --glow: #60A5FA;
+    --bg-dark: #030B1E;
+    --bg-mid: #0A1628;
+    --glass-bg: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  /* ---- Tech Grid Background ---- */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      linear-gradient(180deg, #030B1E 0%, #0A1628 40%, #0F1F3D 70%, #030B1E 100%);
+    pointer-events: none;
+  }
+  .bg-grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.08) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+  .bg-grid::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,130,246,0.15) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(139,92,246,0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 10% 90%, rgba(6,182,212,0.08) 0%, transparent 60%);
+  }
+
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* ---- Floating particles ---- */
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: rgba(96,165,250,0.6);
+    border-radius: 50%;
+    animation: floatParticle linear infinite;
+  }
+  @keyframes floatParticle {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* ---- Slide Container ---- */
+  .slides {
+    position: relative;
+    z-index: 1;
+  }
+
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 80px;
+    position: relative;
+  }
+
+  /* ---- Glow Title ---- */
+  .glow-title {
+    font-size: 3.2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #60A5FA, #A78BFA, #06B6D4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 30px rgba(96,165,250,0.4));
+    line-height: 1.2;
+  }
+  .glow-title-sm {
+    font-size: 2.2rem;
+    font-weight: 700;
+  }
+  .section-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* ---- Glass Card ---- */
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 32px;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+  }
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  }
+  .glass-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(96,165,250,0.35);
+    box-shadow: 0 20px 60px rgba(59,130,246,0.15), 0 0 40px rgba(139,92,246,0.1);
+  }
+
+  /* ---- Feature Grid ---- */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 1100px;
+    margin-top: 40px;
+  }
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .feature-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.2));
+    border: 1px solid rgba(96,165,250,0.2);
+    transition: all 0.3s;
+  }
+  .feature-item:hover .feature-icon {
+    background: linear-gradient(135deg, rgba(59,130,246,0.4), rgba(139,92,246,0.4));
+    box-shadow: 0 0 20px rgba(96,165,250,0.3);
+    transform: scale(1.1);
+  }
+  .feature-text h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+  }
+  .feature-text p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* ---- Flow Chart ---- */
+  .flow-chart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+  .flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    min-width: 120px;
+  }
+  .flow-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(96,165,250,0.4);
+    background: rgba(30,58,138,0.4);
+    position: relative;
+    transition: all 0.3s;
+  }
+  .flow-circle::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1px solid rgba(96,165,250,0.15);
+    animation: pulseRing 2s ease-in-out infinite;
+  }
+  .flow-circle:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px rgba(6,182,212,0.4);
+    transform: scale(1.1);
+  }
+  .flow-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    color: rgba(96,165,250,0.5);
+  }
+  @keyframes pulseRing {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.15); opacity: 0.2; }
+  }
+
+  /* ---- Stats Row ---- */
+  .stats-row {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 40px;
+  }
+  .stat-item {
+    text-align: center;
+    padding: 24px 36px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s;
+  }
+  .stat-item:hover {
+    background: rgba(255,255,255,0.08);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(6,182,212,0.1);
+  }
+  .stat-number {
+    font-size: 3rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #60A5FA, #06B6D4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  /* ---- Timeline ---- */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 800px;
+    margin-top: 40px;
+    width: 100%;
+  }
+  .timeline-item {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .timeline-dot {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 4px;
+    position: relative;
+    box-shadow: 0 0 15px rgba(6,182,212,0.5);
+  }
+  .timeline-dot::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(180deg, rgba(6,182,212,0.4), transparent);
+  }
+  .timeline-item:last-child .timeline-dot::after { display: none; }
+  .timeline-content h4 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+  .timeline-content p { font-size: 0.88rem; color: var(--text-secondary); }
+
+  /* ---- Knowledge Grid ---- */
+  .knowledge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin-top: 40px;
+    width: 100%;
+  }
+  .knowledge-card {
+    padding: 24px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .knowledge-card .ki {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(139,92,246,0.15));
+    border: 1px solid rgba(96,165,250,0.15);
+    transition: all 0.3s;
+  }
+  .knowledge-card:hover .ki {
+    transform: scale(1.15) rotate(5deg);
+    box-shadow: 0 0 25px rgba(96,165,250,0.3);
+    background: linear-gradient(135deg, rgba(59,130,246,0.3), rgba(139,92,246,0.3));
+  }
+  .knowledge-card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+  .knowledge-card p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; }
+
+  /* ---- Slide Nav ---- */
+  .slide-nav {
+    position: fixed;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .nav-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .nav-dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(6,182,212,0.6);
+    transform: scale(1.3);
+  }
+  .nav-dot:hover {
+    background: var(--glow);
+    box-shadow: 0 0 15px rgba(96,165,250,0.5);
+  }
+
+  /* ---- Progress Bar ---- */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 200;
+    transition: width 0.3s;
+    box-shadow: 0 0 10px rgba(6,182,212,0.5);
+  }
+
+  /* ---- Cover Slide ---- */
+  .cover-slide {
+    text-align: center;
+  }
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 50px;
+    background: rgba(6,182,212,0.1);
+    border: 1px solid rgba(6,182,212,0.3);
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+  }
+  .cover-subtitle {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    margin-top: 20px;
+    font-weight: 300;
+    letter-spacing: 1px;
+  }
+  .cover-divider {
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    margin: 30px auto;
+    border-radius: 2px;
+    box-shadow: 0 0 15px rgba(6,182,212,0.4);
+  }
+  .cover-tech-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+  .tech-tag {
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-secondary);
+    transition: all 0.3s;
+  }
+  .tech-tag:hover {
+    background: rgba(6,182,212,0.15);
+    border-color: rgba(6,182,212,0.4);
+    color: var(--accent);
+  }
+
+  /* ---- Scenario Cards ---- */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin-top: 40px;
+    width: 100%;
+  }
+  .scenario-card {
+    padding: 28px;
+  }
+  .scenario-card h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .scenario-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .scenario-card ul li {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+  .scenario-card ul li:hover {
+    color: var(--accent);
+    padding-left: 6px;
+  }
+  .scenario-card ul li:last-child { border-bottom: none; }
+
+  /* ---- Scroll reveal ---- */
+  /* Content visible by default (no-JS fallback) */
+  .reveal { opacity: 1; transform: translateY(0); }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 768px) {
+    .slide { padding: 40px 24px; }
+    .glow-title { font-size: 2.2rem; }
+    .glow-title-sm { font-size: 1.6rem; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .stats-row { gap: 20px; }
+    .flow-chart { gap: 0; }
+    .flow-arrow { padding: 0 4px; }
+    .slide-nav { right: 12px; }
+  }
+
+  /* ---- Tech highlight bar ---- */
+  .tech-highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin-top: 40px;
+    width: 100%;
+  }
+  .tech-highlight-card {
+    padding: 24px;
+  }
+  .tech-highlight-card .thc-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+  .tech-highlight-card h4 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+  .tech-highlight-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+
+  /* ---- Cursor glow ---- */
+  .cursor-glow {
+    position: fixed;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    transform: translate(-50%, -50%);
+    transition: left 0.3s, top 0.3s;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="particles" id="particles"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="slide-nav" id="slideNav"></nav>
+
+<div class="slides" id="slides">
+
+  <!-- ========== Slide 1: Cover ========== -->
+  <section class="slide cover-slide" id="slide-0">
+    <div class="cover-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      2026 智慧校园计划
+    </div>
+    <h1 class="glow-title" id="coverTitle">学院AI辅导员系统</h1>
+    <div class="cover-divider"></div>
+    <p class="cover-subtitle">RAG知识库 + 大语言模型 + 微信公众号三位一体<br>打造7×24小时智慧学生服务新体验</p>
+    <div class="cover-tech-row">
+      <span class="tech-tag">RAG检索增强</span>
+      <span class="tech-tag">LLM大语言模型</span>
+      <span class="tech-tag">微信公众号</span>
+      <span class="tech-tag">知识图谱</span>
+      <span class="tech-tag">智能问答</span>
+    </div>
+  </section>
+
+  <!-- ========== Slide 2: Background ========== -->
+  <section class="slide" id="slide-1">
+    <p class="section-label">BACKGROUND</p>
+    <h2 class="glow-title glow-title-sm">项目背景与目标</h2>
+    <div class="feature-grid">
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>痛点问题</h4>
+          <p>学生咨询需求分散（奖助学金、宿舍、请假等），辅导员工作繁重，回复不及时</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>行业趋势</h4>
+          <p>高校数字化转型加速，学生习惯通过微信获取服务，即时响应成为刚需</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>解决方案</h4>
+          <p>基于RAG知识库的智能问答机器人，7×24小时即时响应，覆盖学生日常咨询</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>核心目标</h4>
+          <p>减轻辅导员工作负担，提升学生满意度，实现服务标准化与数据化管理</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Slide 3: Architecture ========== -->
+  <section class="slide" id="slide-2">
+    <p class="section-label">ARCHITECTURE</p>
+    <h2 class="glow-title glow-title-sm">系统架构</h2>
+    <p style="color:var(--text-secondary);margin-top:10px;font-size:0.95rem;">RAG + LLM + 微信公众号三位一体架构</p>
+    <div class="flow-chart reveal">
+      <div class="flow-node">
+        <div class="flow-circle">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <span class="flow-label">学生提问</span>
+      </div>
+      <div class="flow-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20" fill="none" stroke="rgba(96,165,250,0.5)" stroke-width="2"><line x1="0" y1="10" x2="22" y2="10"/><polyline points="16 4 22 10 16 16"/></svg>
+      </div>
+      <div class="flow-node">
+        <div class="flow-circle">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        </div>
+        <span class="flow-label">微信公众号</span>
+      </div>
+      <div class="flow-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20" fill="none" stroke="rgba(96,165,250,0.5)" stroke-width="2"><line x1="0" y1="10" x2="22" y2="10"/><polyline points="16 4 22 10 16 16"/></svg>
+      </div>
+      <div class="flow-node">
+        <div class="flow-circle">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><path d="M22 2 12 12"/></svg>
+        </div>
+        <span class="flow-label">LLM推理</span>
+      </div>
+      <div class="flow-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20" fill="none" stroke="rgba(96,165,250,0.5)" stroke-width="2"><line x1="0" y1="10" x2="22" y2="10"/><polyline points="16 4 22 10 16 16"/></svg>
+      </div>
+      <div class="flow-node">
+        <div class="flow-circle">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <span class="flow-label">RAG检索</span>
+      </div>
+      <div class="flow-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20" fill="none" stroke="rgba(96,165,250,0.5)" stroke-width="2"><line x1="0" y1="10" x2="22" y2="10"/><polyline points="16 4 22 10 16 16"/></svg>
+      </div>
+      <div class="flow-node">
+        <div class="flow-circle">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <span class="flow-label">智能回答</span>
+      </div>
+    </div>
+    <div class="feature-grid" style="margin-top:36px;max-width:900px;">
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>RAG知识库</h4>
+          <p>结构化存储7大类别105条知识，支持语义检索与关键词匹配</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><path d="M22 2 12 12"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>大语言模型</h4>
+          <p>深度理解学生问题，生成准确回答，支持多轮对话与上下文记忆</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.86 12 19.79 19.79 0 0 1 1.77 3.37 2 2 0 0 1 3.74 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.29 6.29l.78-.78a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>微信公众号</h4>
+          <p>学生无需下载APP，微信内即可使用，覆盖率高，使用便捷</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Slide 4: Knowledge Base ========== -->
+  <section class="slide" id="slide-3">
+    <p class="section-label">KNOWLEDGE BASE</p>
+    <h2 class="glow-title glow-title-sm">7大类别，覆盖学生日常所需</h2>
+    <div class="knowledge-grid">
+      <div class="glass-card knowledge-card reveal">
+        <div class="ki">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+        </div>
+        <h4>奖助学金</h4>
+        <p>国家奖学金、助学金、勤工俭学、助学贷款等申请指南</p>
+      </div>
+      <div class="glass-card knowledge-card reveal">
+        <div class="ki">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <h4>宿舍管理</h4>
+        <p>宿舍分配、调换申请、卫生检查、违规处理等规定</p>
+      </div>
+      <div class="glass-card knowledge-card reveal">
+        <div class="ki">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h4>请假制度</h4>
+        <p>请假类型、审批流程、证明材料、补办规定等</p>
+      </div>
+      <div class="glass-card knowledge-card reveal">
+        <div class="ki">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h4>消三比</h4>
+        <p>学业预警、心理排查、违纪处理等三比相关内容</p>
+      </div>
+      <div class="glass-card knowledge-card reveal">
+        <div class="ki">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <h4>教务相关</h4>
+        <p>选课、转专业、休学复学、考试安排、成绩查询等</p>
+      </div>
+      <div class="glass-card knowledge-card reveal">
+        <div class="ki">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        </div>
+        <h4>就业指导</h4>
+        <p>简历制作、面试技巧、招聘信息、签约流程等</p>
+      </div>
+      <div class="glass-card knowledge-card reveal">
+        <div class="ki">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h4>常见FAQ</h4>
+        <p>常见问题汇总，涵盖校园生活各方面即时查询</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Slide 5: Core Features ========== -->
+  <section class="slide" id="slide-4">
+    <p class="section-label">CORE FEATURES</p>
+    <h2 class="glow-title glow-title-sm">核心功能演示</h2>
+    <div class="feature-grid">
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>即时问答</h4>
+          <p>学生输入问题，3秒内返回答案，支持模糊查询与语义理解</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="11" y1="8" x2="11" y2="14"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>智能纠错</h4>
+          <p>自动识别错别字和表达不清的问题，引导学生正确提问</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>政策推送</h4>
+          <p>主动推送最新通知（奖学金申请、假期安排等），精准触达</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>转人工服务</h4>
+          <p>复杂问题无缝转接辅导员，确保服务闭环与问题解决</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>数据统计</h4>
+          <p>记录高频问题，为辅导员提供决策参考与数据支撑</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Slide 6: Application Scenarios ========== -->
+  <section class="slide" id="slide-5">
+    <p class="section-label">SCENARIOS</p>
+    <h2 class="glow-title glow-title-sm">学生在校全周期服务</h2>
+    <div class="scenario-grid">
+      <div class="glass-card scenario-card reveal">
+        <h4>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+          新生入学
+        </h4>
+        <ul>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>校园地图与导航</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>食堂餐饮服务</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>宿舍安排指引</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>选课操作指导</li>
+        </ul>
+      </div>
+      <div class="glass-card scenario-card reveal">
+        <h4>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          日常学习
+        </h4>
+        <ul>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>选课咨询与建议</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>成绩查询与解读</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>补课申请流程</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>教室与设备借用</li>
+        </ul>
+      </div>
+      <div class="glass-card scenario-card reveal">
+        <h4>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+          奖助申请
+        </h4>
+        <ul>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>各类奖助学金政策</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>申请条件与资格</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>截止时间提醒</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>结果查询与公示</li>
+        </ul>
+      </div>
+      <div class="glass-card scenario-card reveal">
+        <h4>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          生活服务
+        </h4>
+        <ul>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>宿舍报修申请</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>请假审批查询</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>宿舍调换申请</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>热水供应时间</li>
+        </ul>
+      </div>
+      <div class="glass-card scenario-card reveal">
+        <h4>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          毕业就业
+        </h4>
+        <ul>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>三方协议指导</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>档案转递流程</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>就业信息推送</li>
+          <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>毕业手续办理</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Slide 7: Expected Effects ========== -->
+  <section class="slide" id="slide-6">
+    <p class="section-label">EXPECTED RESULTS</p>
+    <h2 class="glow-title glow-title-sm">数字化转型，效率提升</h2>
+    <div class="stats-row">
+      <div class="stat-item reveal">
+        <div class="stat-number" data-target="24">0</div>
+        <div class="stat-label">7×24小时即时响应</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number" data-target="60">0<span style="font-size:1.8rem;">%</span></div>
+        <div class="stat-label">人力咨询工作量减少</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number" data-target="95">0<span style="font-size:1.8rem;">%</span></div>
+        <div class="stat-label">学生满意度目标</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-number" data-target="99">0<span style="font-size:1.8rem;">.</span><span style="font-size:1.8rem;">9</span><span style="font-size:1.4rem;">%</span></div>
+        <div class="stat-label">服务可用性保障</div>
+      </div>
+    </div>
+    <div class="feature-grid" style="margin-top:40px;max-width:900px;">
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>服务标准化</h4>
+          <p>统一回答口径，避免因人而异的差异化服务，提升管理规范性</p>
+        </div>
+      </div>
+      <div class="glass-card feature-item reveal">
+        <div class="feature-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <div class="feature-text">
+          <h4>数据价值</h4>
+          <p>积累咨询数据，持续优化知识库和服务质量，辅助管理决策</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Slide 8: Technical Highlights ========== -->
+  <section class="slide" id="slide-7">
+    <p class="section-label">TECHNOLOGY</p>
+    <h2 class="glow-title glow-title-sm">技术亮点</h2>
+    <div class="tech-highlights">
+      <div class="glass-card tech-highlight-card reveal">
+        <div class="thc-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <h4>RAG检索增强</h4>
+        <p>结合向量检索与关键词匹配，答案准确率行业领先</p>
+      </div>
+      <div class="glass-card tech-highlight-card reveal">
+        <div class="thc-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        </div>
+        <h4>知识库管理</h4>
+        <p>可视化知识库配置，支持一键更新和版本管理</p>
+      </div>
+      <div class="glass-card tech-highlight-card reveal">
+        <div class="thc-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h4>内容安全</h4>
+        <p>内置敏感词过滤和回答审核机制，确保输出合规</p>
+      </div>
+      <div class="glass-card tech-highlight-card reveal">
+        <div class="thc-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </div>
+        <h4>容灾备份</h4>
+        <p>多副本部署，自动故障转移，服务可用性99.9%</p>
+      </div>
+      <div class="glass-card tech-highlight-card reveal">
+        <div class="thc-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#06B6D4" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </div>
+        <h4>微信生态</h4>
+        <p>无缝对接微信公众号，无需学生额外安装软件</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Slide 9: Next Steps ========== -->
+  <section class="slide" id="slide-8">
+    <p class="section-label">NEXT STEPS</p>
+    <h2 class="glow-title glow-title-sm">稳步推进，持续优化</h2>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>第一阶段（1个月）</h4>
+          <p>完成知识库建设和内部测试，验证核心问答能力</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>第二阶段（2个月）</h4>
+          <p>小范围试点，收集反馈优化体验，完善知识库内容</p>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>第三阶段（3个月）</h4>
+          <p>全量上线，持续迭代知识库，扩展更多服务场景</p>
+        </div>
+      </div>
+      <div class="glass-card reveal" style="margin-top:8px;padding:24px 28px;">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <div>
+            <h4 style="font-size:1rem;font-weight:600;margin-bottom:4px;">合作模式</h4>
+            <p style="font-size:0.88rem;color:var(--text-secondary);">技术支持 + 知识库共建 + 持续运营服务，全方位保障系统落地</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:50px;text-align:center;">
+      <div class="glow-title glow-title-sm" style="font-size:1.5rem;opacity:0.8;">感谢聆听</div>
+      <div class="cover-divider" style="margin:16px auto;"></div>
+      <p style="font-size:0.85rem;color:var(--text-secondary);">学院AI辅导员系统 | 智慧校园服务新体验</p>
+    </div>
+  </section>
+
+</div><!-- /slides -->
+
+<script>
+// ---- Particles ----
+const particleContainer = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (Math.random() * 12 + 8) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+  particleContainer.appendChild(p);
+}
+
+// ---- Cursor Glow ----
+const cursorGlow = document.getElementById('cursorGlow');
+document.addEventListener('mousemove', (e) => {
+  cursorGlow.style.left = e.clientX + 'px';
+  cursorGlow.style.top = e.clientY + 'px';
+});
+
+// ---- Nav Dots ----
+const slides = document.querySelectorAll('.slide');
+const nav = document.getElementById('slideNav');
+slides.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'nav-dot';
+  dot.addEventListener('click', () => slides[i].scrollIntoView({ behavior: 'smooth' }));
+  nav.appendChild(dot);
+});
+
+function updateNav() {
+  const dots = document.querySelectorAll('.nav-dot');
+  let current = 0;
+  slides.forEach((s, i) => {
+    const rect = s.getBoundingClientRect();
+    if (rect.top <= window.innerHeight / 2) current = i;
+  });
+  dots.forEach((d, i) => d.classList.toggle('active', i === current));
+}
+
+// ---- Progress Bar ----
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progressBar').style.width = (scrollTop / docHeight * 100) + '%';
+}
+
+window.addEventListener('scroll', () => { updateNav(); updateProgress(); });
+
+// ---- GSAP Animations ----
+gsap.registerPlugin(ScrollTrigger);
+
+// Cover entrance
+gsap.from('#coverTitle', { opacity: 0, y: 60, duration: 1.2, ease: 'power3.out', delay: 0.3 });
+gsap.from('.cover-badge', { opacity: 0, y: 30, duration: 0.8, ease: 'power2.out', delay: 0.6 });
+gsap.from('.cover-divider', { scaleX: 0, duration: 1, ease: 'power2.out', delay: 0.9 });
+gsap.from('.cover-subtitle', { opacity: 0, y: 20, duration: 0.8, ease: 'power2.out', delay: 1.1 });
+gsap.from('.tech-tag', { opacity: 0, y: 20, stagger: 0.12, duration: 0.6, ease: 'power2.out', delay: 1.3 });
+
+// Section label + title
+document.querySelectorAll('.section-label, .glow-title').forEach(el => {
+  if (el.id === 'coverTitle') return;
+  gsap.from(el, {
+    opacity: 0,
+    y: 40,
+    duration: 0.8,
+    ease: 'power2.out',
+    scrollTrigger: {
+      trigger: el,
+      start: 'top 85%',
+      toggleActions: 'play none none none'
+    }
+  });
+});
+
+// Reveal elements - only animate if ScrollTrigger loads properly
+if (typeof ScrollTrigger !== 'undefined') {
+  gsap.utils.toArray('.reveal').forEach((el, i) => {
+    gsap.from(el, {
+      opacity: 0,
+      y: 40,
+      duration: 0.7,
+      ease: 'power2.out',
+      delay: (i % 4) * 0.1,
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        toggleActions: 'play none none none'
+      }
+    });
+  });
+}
+
+// Flow chart stagger
+gsap.from('.flow-node', {
+  opacity: 0,
+  scale: 0.5,
+  stagger: 0.15,
+  duration: 0.6,
+  ease: 'back.out(1.5)',
+  scrollTrigger: {
+    trigger: '.flow-chart',
+    start: 'top 80%',
+    toggleActions: 'play none none none'
+  }
+});
+
+// Number counter animation
+document.querySelectorAll('.stat-number').forEach(num => {
+  const target = parseFloat(num.dataset.target);
+  const isDecimal = target % 1 !== 0;
+  const isCompound = num.innerHTML.includes('<');
+
+  ScrollTrigger.create({
+    trigger: num,
+    start: 'top 85%',
+    onEnter: () => {
+      if (isCompound) return; // skip compound ones rendered inline
+      gsap.to(num, {
+        duration: 2,
+        ease: 'power2.out',
+        onUpdate: function() {
+          const val = gsap.getProperty(num, '--val') || 0;
+          const current = val + (target - val) * (this.progress() || 0.1);
+          num.childNodes[0].textContent = isDecimal ? current.toFixed(1) : Math.round(current);
+          num.style.setProperty('--val', current);
+        }
+      });
+      gsap.fromTo(num, { '--val': 0 }, {
+        duration: 2,
+        ease: 'power2.out',
+        onUpdate: function() {
+          const val = gsap.getProperty(num, '--val');
+          num.firstChild.textContent = isDecimal ? parseFloat(val).toFixed(1) : Math.round(val);
+        },
+        onComplete: () => {
+          num.firstChild.textContent = isDecimal ? target.toFixed(1) : target;
+        }
+      });
+    },
+    once: true
+  });
+});
+
+// Knowledge cards stagger
+gsap.from('.knowledge-card', {
+  opacity: 0,
+  y: 30,
+  scale: 0.95,
+  stagger: { amount: 0.6, from: 'start' },
+  duration: 0.6,
+  ease: 'power2.out',
+  scrollTrigger: {
+    trigger: '.knowledge-grid',
+    start: 'top 80%',
+    toggleActions: 'play none none none'
+  }
+});
+
+// Tech highlight stagger
+gsap.from('.tech-highlight-card', {
+  opacity: 0,
+  x: -30,
+  stagger: 0.12,
+  duration: 0.6,
+  ease: 'power2.out',
+  scrollTrigger: {
+    trigger: '.tech-highlights',
+    start: 'top 80%',
+    toggleActions: 'play none none none'
+  }
+});
+
+// Scenario cards stagger
+gsap.from('.scenario-card', {
+  opacity: 0,
+  y: 30,
+  stagger: 0.12,
+  duration: 0.6,
+  ease: 'power2.out',
+  scrollTrigger: {
+    trigger: '.scenario-grid',
+    start: 'top 80%',
+    toggleActions: 'play none none none'
+  }
+});
+
+// Timeline items
+gsap.from('.timeline-item', {
+  opacity: 0,
+  x: -40,
+  stagger: 0.2,
+  duration: 0.7,
+  ease: 'power2.out',
+  scrollTrigger: {
+    trigger: '.timeline',
+    start: 'top 80%',
+    toggleActions: 'play none none none'
+  }
+});
+
+// Flow circles pulse
+document.querySelectorAll('.flow-circle').forEach(c => {
+  gsap.to(c, {
+    boxShadow: '0 0 25px rgba(6,182,212,0.4)',
+    duration: 1.5,
+    repeat: -1,
+    yoyo: true,
+    ease: 'sine.inOut'
+  });
+});
+
+// Glow title shimmer effect
+const glowTitles = document.querySelectorAll('.glow-title');
+glowTitles.forEach(title => {
+  gsap.to(title, {
+    filter: `drop-shadow(0 0 40px rgba(96,165,250,0.7))`,
+    duration: 1.5,
+    repeat: -1,
+    yoyo: true,
+    ease: 'sine.inOut'
+  });
+});
+
+// Init
+updateNav();
+updateProgress();
+</script>
+</body>
+</html>
